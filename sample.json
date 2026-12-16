@@ -1,0 +1,66 @@
+{
+  "registration": [
+    {
+      "id": "analyst",
+      "isMfaRegistered": false,
+      "isMfaCapable": false
+    },
+    {
+      "id": "operator",
+      "isMfaRegistered": true,
+      "isMfaCapable": true
+    }
+  ],
+  "active": [
+    {
+      "principalId": "analyst",
+      "roleDefinitionId": "role-A",
+      "directoryScopeId": "/",
+      "assignmentType": "Assigned",
+      "endDateTime": null
+    },
+    {
+      "principalId": "operator",
+      "roleDefinitionId": "role-B",
+      "directoryScopeId": "/",
+      "assignmentType": "Activated",
+      "endDateTime": "2026-04-10T15:00:00Z"
+    }
+  ],
+  "eligible": [
+    {
+      "principalId": "operator",
+      "roleDefinitionId": "role-B",
+      "directoryScopeId": "/",
+      "endDateTime": null
+    }
+  ],
+  "policies": [
+    {
+      "displayName": "Pilot",
+      "state": "enabledForReportingButNotEnforced",
+      "conditions": {
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeGroups": [
+            "recovery"
+          ]
+        },
+        "applications": {
+          "includeApplications": [
+            "All"
+          ]
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa",
+          "compliantDevice"
+        ]
+      }
+    }
+  ]
+}
