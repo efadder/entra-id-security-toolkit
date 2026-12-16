@@ -1,0 +1,71 @@
+{
+  "project": "Identity Security Intelligence",
+  "input_sha256": "e0deb280cd1058d9d7f064e199d05e0813718c0e5d26056706779fe13df3d1e4",
+  "decisions": [
+    {
+      "status": "hold",
+      "subject": "casey",
+      "evidence": "Conflicting active roles",
+      "action": "Review removal, exception expiry and recovery access before rollout.",
+      "owner": "Identity governance",
+      "metrics": {
+        "active": [
+          "approve",
+          "prepare"
+        ],
+        "eligible": [],
+        "excluded": false,
+        "conflict": true,
+        "mfa_capable": true
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "devon",
+      "evidence": "Proposed MFA requirement may interrupt access",
+      "action": "Review removal, exception expiry and recovery access before rollout.",
+      "owner": "Identity governance",
+      "metrics": {
+        "active": [
+          "prepare"
+        ],
+        "eligible": [],
+        "excluded": false,
+        "conflict": false,
+        "mfa_capable": false
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "jules",
+      "evidence": "No modeled conflict",
+      "action": "Validate effective access with scoped sign-in evidence.",
+      "owner": "Identity governance",
+      "metrics": {
+        "active": [
+          "prepare"
+        ],
+        "eligible": [],
+        "excluded": false,
+        "conflict": false,
+        "mfa_capable": true
+      }
+    },
+    {
+      "status": "review",
+      "subject": "riley",
+      "evidence": "Exception, eligibility only or incomplete evidence",
+      "action": "Review removal, exception expiry and recovery access before rollout.",
+      "owner": "Identity governance",
+      "metrics": {
+        "active": [],
+        "eligible": [
+          "approve"
+        ],
+        "excluded": false,
+        "conflict": false,
+        "mfa_capable": true
+      }
+    }
+  ]
+}

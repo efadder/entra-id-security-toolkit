@@ -1,0 +1,64 @@
+"""Compare current and proposed privileged access across nested group membership."""
+from collections import defaultdict
+from report import decision
+
+
+def population(principal, groups):
+    queue, seen = [principal], set()
+    while queue:
+        item = queue.pop()
+        if item in seen:
+            continue
+        seen.add(item)
+        if item in groups:
+            if not groups[item]:
+                raise ValueError("Empty or unresolved group")
+            queue.extend(groups[item])
+        else:
+            yield item
+
+
+def index(assignments, groups):
+    roles = defaultdict(set)
+    for assignment in assignments:
+        role = assignment["roleDefinitionId"]
+        if not role:
+            raise ValueError("Missing role")
+        members = list(population(assignment["principalId"], groups))
+        if not members:
+            raise ValueError("No resolved group members")
+        for uid in members:
+            roles[uid].add(role)
+    return roles
+
+
+def evaluate(data):
+    groups = data["groups"]
+    users = {u["id"]: u for u in data["users"]}
+    if len(users) != len(data["users"]) or set(groups).intersection(users):
+        raise ValueError("Ambiguous principal")
+    current = index(data["active"], groups)
+    eligible = index(data["eligible"], groups)
+    deny = set(data["proposed_exclusions"])
+    conflicts = [set(pair) for pair in data["conflicts"]]
+    rows = []
+    for uid in sorted(current.keys() | eligible.keys()):
+        user = users.get(uid, {})
+        active = current[uid]
+        blocked = any(pair <= active for pair in conflicts)
+        excluded = uid in deny
+        status, reason = "clear", "No modeled conflict"
+        if not user:
+            status, reason = "review", "Unresolved identity"
+        elif active and (blocked or user.get("accountEnabled") is False):
+            status, reason = "hold", "Conflicting active roles" if blocked else "Disabled account retains assignments"
+        elif active and user.get("isMfaCapable") is False and not excluded:
+            status, reason = "hold", "Proposed MFA requirement may interrupt access"
+        elif excluded or not active or user.get("isMfaCapable") is not True or user.get("accountEnabled") is not True:
+            status, reason = "review", "Exception, eligibility only or incomplete evidence"
+        action = ("Review removal, exception expiry and recovery access before rollout."
+                  if status != "clear" else "Validate effective access with scoped sign-in evidence.")
+        rows.append(decision(status, uid, reason, action, "Identity governance",
+                             active=sorted(active), eligible=sorted(eligible[uid]),
+                             excluded=excluded, conflict=blocked, mfa_capable=user.get("isMfaCapable")))
+    return rows

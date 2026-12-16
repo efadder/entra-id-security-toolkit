@@ -1,0 +1,57 @@
+{
+  "users": [
+    {
+      "id": "casey",
+      "accountEnabled": true,
+      "isMfaCapable": true
+    },
+    {
+      "id": "devon",
+      "accountEnabled": true,
+      "isMfaCapable": false
+    },
+    {
+      "id": "jules",
+      "accountEnabled": true,
+      "isMfaCapable": true
+    },
+    {
+      "id": "riley",
+      "accountEnabled": true,
+      "isMfaCapable": true
+    }
+  ],
+  "groups": {
+    "finance": [
+      "casey",
+      "team"
+    ],
+    "team": [
+      "jules",
+      "devon"
+    ]
+  },
+  "active": [
+    {
+      "principalId": "finance",
+      "roleDefinitionId": "prepare"
+    },
+    {
+      "principalId": "casey",
+      "roleDefinitionId": "approve"
+    }
+  ],
+  "eligible": [
+    {
+      "principalId": "riley",
+      "roleDefinitionId": "approve"
+    }
+  ],
+  "conflicts": [
+    [
+      "prepare",
+      "approve"
+    ]
+  ],
+  "proposed_exclusions": []
+}
