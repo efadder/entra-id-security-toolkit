@@ -32,4 +32,4 @@ Collect authorized read-only Microsoft Graph v1.0 snapshots for one tenant and o
 No group expansion, sign-in simulation, nested policy resolution or role changes. Unmatched registration is unknown. Keep real exports outside version control.
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
