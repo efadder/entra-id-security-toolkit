@@ -34,9 +34,26 @@ def index(assignments, groups):
 
 def evaluate(data):
     groups = data["groups"]
+    for collection in ("users", "active", "eligible", "proposed_exclusions", "conflicts"):
+        if not isinstance(data[collection], list):
+            raise ValueError(f"Expected a list for {collection}")
+    for members in groups.values():
+        if not isinstance(members, list) or not all(isinstance(m, str) and m.strip() for m in members):
+            raise ValueError("Each group needs an explicit member list")
+    for u in data["users"]:
+        if not isinstance(u["id"], str) or not u["id"].strip():
+            raise ValueError("Missing user ID")
     users = {u["id"]: u for u in data["users"]}
     if len(users) != len(data["users"]) or set(groups).intersection(users):
         raise ValueError("Ambiguous principal")
+    scopes = set()
+    for role in data["active"] + data["eligible"]:
+        scope = role.get("directoryScopeId", "/")
+        if not isinstance(scope, str) or not scope.strip() or role.get("appScopeId") is not None:
+            raise ValueError("Use a single explicit directory scope")
+        scopes.add(scope)
+    if len(scopes) > 1:
+        raise ValueError("Review directory scopes separately")
     current = index(data["active"], groups)
     eligible = index(data["eligible"], groups)
     deny = set(data["proposed_exclusions"])

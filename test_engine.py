@@ -46,3 +46,15 @@ class Decisions(unittest.TestCase):
             d["conflicts"] = [pair]
             with self.assertRaises(ValueError):
                 evaluate(d)
+
+    def test_invalid_membership_is_not_expanded_into_characters(self):
+        d = example()
+        d["groups"]["finance"] = "casey"
+        with self.assertRaises(ValueError):
+            evaluate(d)
+
+    def test_scope_mixing_needs_separate_reviews(self):
+        d = example()
+        d["active"][1]["directoryScopeId"] = "/division-b"
+        with self.assertRaises(ValueError):
+            evaluate(d)
