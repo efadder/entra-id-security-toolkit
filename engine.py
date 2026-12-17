@@ -40,12 +40,20 @@ def evaluate(data):
     current = index(data["active"], groups)
     eligible = index(data["eligible"], groups)
     deny = set(data["proposed_exclusions"])
-    conflicts = [set(pair) for pair in data["conflicts"]]
+    conflicts = []
+    for pair in data["conflicts"]:
+        if (not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1]
+                or not all(isinstance(role, str) and role.strip() for role in pair)):
+            raise ValueError("Expected two distinct roles per conflict")
+        conflicts.append(set(pair))
     rows = []
     for uid in sorted(current.keys() | eligible.keys()):
         user = users.get(uid, {})
         active = current[uid]
         blocked = any(pair <= active for pair in conflicts)
+        possible = active | eligible[uid]
+        activation = sorted(sorted(pair) for pair in conflicts
+                            if pair <= possible and not pair <= active)
         excluded = uid in deny
         status, reason = "clear", "No modeled conflict"
         if not user:
@@ -54,11 +62,16 @@ def evaluate(data):
             status, reason = "hold", "Conflicting active roles" if blocked else "Disabled account retains assignments"
         elif active and user.get("isMfaCapable") is False and not excluded:
             status, reason = "hold", "Proposed MFA requirement may interrupt access"
+        elif activation:
+            status, reason = "review", "Role activation could create a conflict"
         elif excluded or not active or user.get("isMfaCapable") is not True or user.get("accountEnabled") is not True:
             status, reason = "review", "Exception, eligibility only or incomplete evidence"
         action = ("Review removal, exception expiry and recovery access before rollout."
                   if status != "clear" else "Validate effective access with scoped sign-in evidence.")
+        if activation and user and status == "review":
+            action = "Review role combinations and approval conditions before activation."
+        extra = {"activation_conflicts": activation} if activation else {}
         rows.append(decision(status, uid, reason, action, "Identity governance",
                              active=sorted(active), eligible=sorted(eligible[uid]),
-                             excluded=excluded, conflict=blocked, mfa_capable=user.get("isMfaCapable")))
+                             excluded=excluded, conflict=blocked, mfa_capable=user.get("isMfaCapable"), **extra))
     return rows

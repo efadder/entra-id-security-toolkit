@@ -24,3 +24,25 @@ class Decisions(unittest.TestCase):
         d = example()
         d["users"].pop()
         self.assertEqual(evaluate(d)[-1]["evidence"], "Unresolved identity")
+
+    def test_conflict_requires_activation(self):
+        d = example()
+        d["eligible"].append({"principalId": "jules", "roleDefinitionId": "approve"})
+        row = evaluate(d)[2]
+        self.assertEqual(row["status"], "review")
+        self.assertEqual(row["metrics"]["activation_conflicts"], [["approve", "prepare"]])
+        self.assertFalse(row["metrics"]["conflict"])
+        d["active"].append(d["eligible"].pop())
+        self.assertEqual(evaluate(d)[2]["status"], "hold")
+
+    def test_eligibility_without_conflict(self):
+        d = example()
+        d["eligible"].append({"principalId": "jules", "roleDefinitionId": "view"})
+        self.assertEqual(evaluate(d)[2]["status"], "clear")
+
+    def test_conflict_is_a_pair_of_distinct_roles(self):
+        for pair in (["prepare"], ["prepare", "prepare"], "approve"):
+            d = example()
+            d["conflicts"] = [pair]
+            with self.assertRaises(ValueError):
+                evaluate(d)
