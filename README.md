@@ -1,5 +1,21 @@
 # Identity Security Intelligence
 
+## Can normal behavior override conflicting access?
+
+Jules prepares payments through nested membership. Cross the existing policy with three simulated behavioral observations. A quiet period can coexist with a dangerous combination of permissions.
+
+| Approval | Routine | Unusual | Unknown |
+|---|---|---|---|
+| absent | CLEAR | REVIEW | REVIEW |
+| eligible | REVIEW | REVIEW | REVIEW |
+| active | HOLD | HOLD | HOLD |
+
+Run [`python triage.py`](triage.py) and [`python -m unittest test_triage -v`](test_triage.py). A missing observation goes to review. An unknown subject stops reconciliation. The original policy reason stays visible. No account is disabled. CLEAR covers only this exercise.
+
+A risk owner can ask for the effective approval path and independent sign-off before changing access. [See how a rollout distorts the behavioral signal](https://github.com/efadder/microsoft-sentinel-detection-library/blob/main/BEHAVIOR.md). The two simulations use separate fixtures.
+
+## Access review
+
 **Who could lose access or retain conflicting roles after an MFA rollout?**
 
 ![Sample outcomes](preview.svg)

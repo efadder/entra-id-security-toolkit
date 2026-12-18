@@ -62,3 +62,7 @@ Registre a revisão do código, o escopo, os dois hashes de entrada, a decisão,
 - Para estudar um cenário isolado, rode `python run.py` e abra `local/index.html`. A opção `--require-clear` devolve 1 quando pelo menos uma decisão exige análise ou bloqueio. Essa regra inclui todas as alternativas do exemplo.
 
 Os arquivos gerados podem conter informações do cenário. Trabalhe com dados fictícios ou devidamente autorizados e minimizados. Mantenha entradas e saídas privadas fora do controle de versão.
+
+## Cruzar comportamento e permissão
+
+Execute `python triage.py`. Na linha de aprovação ativa, as três colunas indicam HOLD. Mesmo sem atividade incomum, a combinação de preparar e aprovar merece intervenção humana. Se a aprovação estiver ausente, compare a falta de telemetria com um período observado e rotineiro. Só o segundo fica livre desta revisão específica. O exemplo é local e não altera o Entra ID.
